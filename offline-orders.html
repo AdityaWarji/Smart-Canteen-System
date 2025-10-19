@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Orders - Campus Canteen</title>
+<style>
+/* ===== BASE STYLES ===== */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #e4efdc;
+  color: #333;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: #93b874;
+  color: #fff;
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+header h1 { font-size: 1.7rem; margin:0; }
+header p { font-size: 0.9rem; opacity:0.9; margin:0; }
+.header-buttons button {
+  background: #fff;
+  color: #93b874;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-left: 10px;
+}
+.header-buttons button:hover {
+  background: #93b874;
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* ===== SEARCH ===== */
+.search-student-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+.search-student-container input {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #93b874;
+  outline: none;
+  min-width: 200px;
+  transition: 0.3s;
+}
+.search-student-container input:focus {
+  box-shadow: 0 0 6px rgba(147,184,116,0.4);
+}
+
+/* ===== MENU GRID ===== */
+.menu-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(180px,1fr));
+  gap: 20px;
+  padding: 20px;
+  padding-bottom: 150px;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: 0.3s;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+.card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  transition: 0.3s;
+}
+.card:hover img { transform: scale(1.05); }
+
+.card-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.card h3 { margin: 6px 0; font-size: 16px; color:#222; }
+.card p { margin: 0 0 6px 0; font-size: 13px; color:#555; }
+
+.price-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.price { font-weight: bold; font-size: 15px; color: #93b874; }
+
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #f0f2f5;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.qty-btn {
+  border: none;
+  background: none;
+  font-size: 15px;
+  cursor: pointer;
+  color: #93b874;
+  font-weight: 600;
+}
+
+.add-btn {
+  background: #93b874;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+.add-btn:hover {
+  background: #7aa55b;
+  transform: scale(1.05);
+  box-shadow: 0 0 10px #93b874;
+}
+
+/* ===== CENTER MESSAGE ===== */
+#centerMessage {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 15px 30px;
+  border-radius: 10px;
+  display: none;
+  z-index: 1000;
+  font-size: 1em;
+}
+
+/* ===== CART BUTTON ===== */
+#cartButton {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  background: #93b874;
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 1000;
+}
+#cartCount {
+  position: absolute;
+  top: -8px; right: -8px;
+  background: red;
+  color: #fff;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  font-size: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>CAMPUS CANTEEN</h1>
+    <p>Offline Orders</p>
+  </div>
+  <div class="header-buttons">
+    <button onclick="window.location.href='adminorders.html'">Order History</button>
+    <button onclick="window.location.href='dashboard.html'">Dashboard</button>
+  </div>
+</header>
+
+<div class="search-student-container">
+  <input type="text" id="searchInput" placeholder="Search Items..." onkeyup="searchItems()">
+</div>
+
+<div id="menuContainer" class="menu-container"></div>
+
+<div id="centerMessage"></div>
+<button id="cartButton" onclick="goToCart()">🛒<div id="cartCount">0</div></button>
+
+<script>
+let fullMenu = [], cart = JSON.parse(localStorage.getItem("offlineCart") || "[]");
+
+function loadMenu() {
+  fetch("/menu").then(res => res.json()).then(data => {
+    fullMenu = data.map((item, index) => { if (!item.id) item.id = index; return item; });
+    displayMenu(fullMenu);
+    updateCartCount();
+  });
+}
+
+function displayMenu(menuToShow) {
+  const container = document.getElementById("menuContainer");
+  container.innerHTML = "";
+  menuToShow.forEach(item => {
+    let qty = 1;
+    const existing = cart.find(c => c.id === item.id);
+    if (existing) qty = existing.qty;
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <img src="${item.image || 'https://via.placeholder.com/300x180'}" alt="${item.name}">
+      <div class="card-content">
+        <h3>${item.name}</h3>
+        <p>${item.description || ''}</p>
+        <div class="price-section">
+          <span class="price">₹${item.price}</span>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <span id="qty-${item.id}">${qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+          <button class="add-btn" onclick="addToCart(${item.id},'${item.name}',${item.price})">Add</button>
+        </div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function changeQty(id, delta) {
+  const span = document.getElementById(`qty-${id}`);
+  let val = parseInt(span.textContent);
+  val = Math.max(1, val + delta);
+  span.textContent = val;
+}
+
+function addToCart(id, name, price) {
+  const qty = parseInt(document.getElementById(`qty-${id}`).textContent);
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty = qty;
+  else cart.push({ id, name, price, qty });
+  localStorage.setItem("offlineCart", JSON.stringify(cart));
+  showMessage(`✅ ${name} added (${qty})`);
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const count = cart.reduce((sum, i) => sum + i.qty, 0);
+  document.getElementById("cartCount").textContent = count;
+}
+
+function goToCart() {
+  window.location.href = "offline-cart.html";
+}
+
+function searchItems() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  displayMenu(fullMenu.filter(i => i.name.toLowerCase().includes(q)));
+}
+
+function showMessage(msg) {
+  const cm = document.getElementById("centerMessage");
+  cm.textContent = msg;
+  cm.style.display = "block";
+  setTimeout(() => cm.style.display = "none", 2000);
+}
+
+loadMenu();
+</script>
+</body>
+</html>

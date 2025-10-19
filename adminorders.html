@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍔 Orders History</title>
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: #e5eddf;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #93b874;
+  color: white;
+  padding: 15px 30px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  letter-spacing: 0.5px;
+}
+header button {
+  background: white;
+  color: #93b874;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+  margin-left: 10px;
+}
+header button:hover {
+  background: #93b874;
+  color: white;
+}
+section {
+  padding: 30px;
+  max-width: 1200px;
+  margin: auto;
+}
+.search-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.search-container input {
+  width: 100%;
+  max-width: 350px;
+  padding: 10px 15px;
+  border: 2px solid #93b874;
+  border-radius: 25px;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+.search-container input:focus {
+  border-color: #6c944f;
+  box-shadow: 0 0 8px rgba(147,184,116,0.4);
+}
+.search-container button {
+  background: #93b874;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.search-container button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 10px rgba(147,184,116,0.5);
+}
+#loadingMsg {
+  text-align: center;
+  color: #555;
+  margin-bottom: 15px;
+  font-style: italic;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+th, td {
+  padding: 14px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+th {
+  background: #93b874;
+  color: white;
+  font-size: 16px;
+}
+tr:hover td {
+  background: #d6e5c8;
+}
+.status-dispatched {
+  background: #0275d8;
+  color: white;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+td.datetime {
+  font-weight: 500;
+  color: #0e0e0e;
+  font-style: italic;
+}
+.empty {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍔 Orders History</h1>
+  <div>
+    <button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+    <button onclick="window.location.href='liveorders.html'">Live Orders</button>
+  </div>
+</header>
+
+<section>
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="🔍 Search by Student Name..." oninput="filterOrders()" />
+    <button onclick="document.getElementById('searchInput').value=''; filterOrders();">Clear</button>
+  </div>
+
+  <p id="loadingMsg">Loading orders...</p>
+
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Student Name</th>
+        <th>Email</th>
+        <th>Items</th>
+        <th>Quantity</th>
+        <th>Total (₹)</th>
+        <th>Date & Time</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<script>
+let allOrders = [];
+
+function loadOrdersHistory() {
+  const loadingMsg = document.getElementById("loadingMsg");
+  loadingMsg.style.display = "block";
+
+  const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+  const tbody = document.querySelector("#ordersTable tbody");
+  tbody.innerHTML = "";
+  allOrders = [];
+
+  // Only show dispatched orders
+  const dispatchedOrders = orders.filter(o => o.status === "Dispatched");
+  dispatchedOrders.sort((a,b)=>new Date(b.createdAt) - new Date(a.createdAt));
+
+  dispatchedOrders.forEach((order,index)=>{
+    const studentName = order.studentName || "Unknown";
+    const dateObj = new Date(order.createdAt);
+
+    let day = dateObj.getDate().toString().padStart(2,"0");
+    let month = (dateObj.getMonth()+1).toString().padStart(2,"0");
+    let year = dateObj.getFullYear();
+    let hours = dateObj.getHours();
+    const minutes = dateObj.getMinutes().toString().padStart(2,"0");
+    const ampm = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+    const formattedDateTime = `${day}/${month}/${year}, ${hours}:${minutes} ${ampm}`;
+
+    allOrders.push({
+      index: index+1,
+      studentName,
+      email: order.email,
+      items: order.items.map(i=>`${i.name} (₹${i.price})`).join(", "),
+      quantity: order.items.reduce((sum,i)=>sum+(i.qty||1),0),
+      total: order.totalAmount,
+      datetime: formattedDateTime
+    });
+  });
+
+  renderOrders(allOrders);
+  loadingMsg.style.display = "none";
+}
+
+function renderOrders(list) {
+  const tbody = document.querySelector("#ordersTable tbody");
+  tbody.innerHTML = "";
+
+  if(list.length===0){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">No dispatched orders</td></tr>`;
+    return;
+  }
+
+  list.forEach(order=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${order.index}</td>
+      <td>${order.studentName}</td>
+      <td>${order.email}</td>
+      <td>${order.items}</td>
+      <td>${order.quantity}</td>
+      <td>₹${order.total}</td>
+      <td class="datetime">${order.datetime}</td>
+      <td><span class="status-dispatched">Dispatched</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterOrders() {
+  const query = document.getElementById("searchInput").value.toLowerCase().trim();
+  const filtered = allOrders.filter(o=>o.studentName.toLowerCase().includes(query));
+  renderOrders(filtered);
+}
+
+// Refresh every 10s
+setInterval(loadOrdersHistory, 10000);
+loadOrdersHistory();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Payment - Campus Canteen</title>
+<style>
+/* ===== BASE STYLES ===== */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #e4efdc;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* ===== CARD ===== */
+#paymentCard {
+  background: #ffffff;
+  padding: 35px 30px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  max-width: 420px;
+  width: 90%;
+  position: relative;
+}
+
+/* ===== HEADING ===== */
+#paymentCard h2 {
+  margin-bottom: 20px;
+  color: #93b874;
+}
+
+/* ===== ORDER SUMMARY ===== */
+#orderSummary {
+  text-align: left;
+  margin-bottom: 20px;
+  max-height: 220px;
+  overflow-y: auto;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 10px;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+#total {
+  font-weight: bold;
+  font-size: 16px;
+  color: #222;
+}
+
+/* ===== QR CODE ===== */
+#qrCode {
+  margin: 20px auto;
+  display: inline-block;
+  padding: 10px;
+  border-radius: 15px;
+  animation: pulse 1.2s infinite;
+  box-shadow: 0 0 15px rgba(147,184,116,0.3);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 15px rgba(147,184,116,0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(147,184,116,0.6); }
+  100% { transform: scale(1); box-shadow: 0 0 15px rgba(147,184,116,0.3); }
+}
+
+/* ===== TIMER ===== */
+#timer {
+  margin-top: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ff4d4d;
+}
+
+/* ===== BUTTON ===== */
+#payBtn {
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: #93b874;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#payBtn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #93b874, 0 0 8px #7aa55b;
+}
+#payBtn:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+/* ===== ORDER RECEIVED OVERLAY ===== */
+#orderReceivedOverlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.97);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+#orderReceivedOverlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ===== CHECKMARK ===== */
+.checkmark {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 5px solid #93b874;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  margin-bottom: 20px;
+  animation: pop 0.5s ease forwards;
+  box-shadow: 0 0 15px rgba(147,184,116,0.4);
+}
+.checkmark::after {
+  content: "";
+  position: absolute;
+  width: 25px;
+  height: 50px;
+  border-right: 5px solid #93b874;
+  border-bottom: 5px solid #93b874;
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: draw 0.5s 0.3s forwards;
+}
+
+@keyframes pop {
+  0% { transform: scale(0); opacity:0; }
+  100% { transform: scale(1); opacity:1; }
+}
+
+@keyframes draw {
+  0% { height:0; width:0; opacity:1; }
+  100% { height:50px; width:25px; opacity:1; }
+}
+
+#orderReceivedOverlay h2 {
+  color: #93b874;
+  margin: 0;
+  font-size: 24px;
+  margin-bottom: 15px;
+}
+#orderReceivedOverlay p {
+  font-size: 16px;
+  color: #555;
+  text-align: center;
+  max-width: 300px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 500px) {
+  #paymentCard { padding: 25px 20px; }
+  #qrCode img { width: 200px; height: 200px; }
+}
+</style>
+</head>
+<body>
+
+<div id="paymentCard">
+  <h2>Scan QR to Pay</h2>
+  <div id="orderSummary"></div>
+  <div id="qrCode"></div>
+  <div id="timer">Time left: 05:00</div>
+  <button id="payBtn">Mark as Paid</button>
+</div>
+
+<div id="orderReceivedOverlay">
+  <div class="checkmark"></div>
+  <h2>Order Received!</h2>
+  <p>Thank you! Your order has been successfully placed. Your delicious food will be prepared shortly.</p>
+</div>
+
+<script>
+// Load the offline order from localStorage
+let currentOrder = JSON.parse(localStorage.getItem("currentOfflineOrder"));
+
+// If not already created, call backend to generate QR
+async function initOrder() {
+  if (!currentOrder) {
+    alert("No order found!");
+    window.location.href = "offline-orders.html";
+    return;
+  }
+
+  // If qrCode not present, call backend
+  if (!currentOrder.qrCode || !currentOrder.upiLink) {
+    try {
+      const res = await fetch("/order/initiate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: currentOrder.studentName + "@campus.com",
+          items: currentOrder.items
+        })
+      });
+
+      if (!res.ok) throw new Error("Failed to generate QR");
+
+      const data = await res.json(); 
+      currentOrder.id = data.orderId;
+      currentOrder.qrCode = data.qrCode;
+      currentOrder.upiLink = data.upiLink;
+
+      localStorage.setItem("currentOfflineOrder", JSON.stringify(currentOrder));
+
+    } catch (err) {
+      console.error(err);
+      alert("Failed to generate QR. Try again.");
+      window.location.href = "offline-orders.html";
+      return;
+    }
+  }
+
+  displayOrder();
+}
+
+// Display order summary & QR
+function displayOrder() {
+  const summaryDiv = document.getElementById("orderSummary");
+  summaryDiv.innerHTML = "";
+  currentOrder.items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "order-item";
+    div.innerHTML = `<span>${item.name} x ${item.qty}</span><span>₹${item.price*item.qty}</span>`;
+    summaryDiv.appendChild(div);
+  });
+  const totalDiv = document.createElement("div");
+  totalDiv.className = "order-item";
+  totalDiv.id = "total";
+  totalDiv.innerHTML = `<span>Total</span><span>₹${currentOrder.totalAmount}</span>`;
+  summaryDiv.appendChild(totalDiv);
+
+  const qrImg = document.createElement("img");
+  qrImg.src = currentOrder.qrCode;
+  qrImg.width = 250;
+  qrImg.height = 250;
+  document.getElementById("qrCode").appendChild(qrImg);
+
+  startTimer();
+}
+
+// Timer logic
+function startTimer() {
+  let timeLeft = 300; 
+  const timerDiv = document.getElementById("timer");
+  const timerInterval = setInterval(() => {
+    const mins = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+    const secs = String(timeLeft % 60).padStart(2,'0');
+    timerDiv.textContent = `Time left: ${mins}:${secs}`;
+    timeLeft--;
+    if(timeLeft < 0){
+      clearInterval(timerInterval);
+      timerDiv.textContent="Payment Expired ❌";
+      document.getElementById("payBtn").disabled=true;
+      alert("Payment time expired!");
+      localStorage.removeItem("currentOfflineOrder");
+      window.location.href="offline-orders.html";
+    }
+  },1000);
+}
+
+// Mark as Paid
+document.getElementById("payBtn").addEventListener("click", ()=>{
+  currentOrder.paymentStatus = "Paid";
+
+  let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+  orders = orders.map(o => o.id === currentOrder.id ? currentOrder : o);
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+  document.getElementById("orderReceivedOverlay").classList.add("active");
+
+  setTimeout(()=>{
+    localStorage.removeItem("currentOfflineOrder");
+    window.location.href="offline-orders.html";
+  },3000);
+});
+
+initOrder();
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍔 Admin Dashboard</title>
+<style>
+/* ----- BASE STYLES ----- */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  background: #bbcdaf;
+}
+body::before {
+  content: "";
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.8); backdrop-filter: blur(6px); z-index: -1;
+}
+h1, h2, h3 { margin: 0; }
+
+/* ----- HEADER ----- */
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 15px 30px;
+  background: #93b874;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+header h1 { font-size: 1.7rem; font-weight: 600; }
+header .header-buttons button {
+  background: #ffffff;
+  color: #93b874;
+  border: none;
+  font-weight: 600; border-radius: 8px; padding: 8px 18px; margin-left: 10px;
+  cursor: pointer; transition: all 0.3s ease;
+}
+header .header-buttons button:hover {
+  background: #93b874;
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+/* ----- DASHBOARD LAYOUT ----- */
+.dashboard { max-width: 1200px; margin: auto; padding: 25px; background-color: #e4efdc; }
+
+/* ----- STATUS BAR ----- */
+.status-section { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; }
+.status-section .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  padding: 10px 18px; border-radius: 8px; font-weight: 600; border: none;
+  cursor: pointer; transition: 0.3s; box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+.open { background: #93b874; color: white; }
+.close { background: #e57373; color: white; }
+.offline { background: #ffffff; color: #333; }
+.btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+.status {
+  background: #ffffff;
+  padding: 10px 20px;
+  border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  display: flex; align-items: center; gap: 15px; font-size: 0.95rem;
+}
+
+/* ----- STAT CARDS ----- */
+.stats-container {
+  display: flex; flex-wrap: wrap; justify-content: space-around; gap: 15px;
+}
+.stat-card {
+  flex: 1; min-width: 220px;
+  background: #ffffff;
+  border-radius: 15px; padding: 20px;
+  text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  transition: all 0.3s; cursor: pointer;
+}
+.stat-card:hover { transform: translateY(-3px) scale(1.02); }
+.stat-card h3 { color: #93b874; font-size: 1rem; margin-bottom: 10px; }
+.stat-card p { font-size: 1.6rem; font-weight: bold; color: #333; }
+
+/* ----- CARDS ----- */
+.card {
+  background: #ffffff;
+  border-radius: 15px; padding: 20px; margin-top: 25px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  backdrop-filter: blur(12px);
+}
+.card h2 { color: #93b874; font-size: 1.3rem; border-bottom: 2px solid #e5eddf; padding-bottom: 5px; margin-bottom: 15px; }
+
+/* ----- INPUT GROUP ----- */
+.input-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+.input-group input, .input-group select {
+  flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #ccc;
+  outline: none; font-size: 0.95rem; transition: 0.3s;
+}
+.input-group input:focus, .input-group select:focus {
+  border-color: #93b874;
+  box-shadow: 0 0 6px rgba(147,184,116,0.4);
+}
+.add-btn {
+  background: #93b874; color: white;
+  border: none; border-radius: 8px; padding: 10px 18px;
+  font-weight: 600; cursor: pointer; transition: 0.3s;
+}
+.add-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+/* ----- SEARCH BAR ----- */
+.search-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.search-bar input {
+  padding: 8px 14px; border-radius: 8px;
+  border: 1px solid #93b874; outline: none; width: 230px; font-size: 0.95rem;
+  transition: 0.3s;
+}
+.search-bar input:focus { box-shadow: 0 0 8px rgba(147,184,116,0.5); }
+
+/* ----- MODERN TABLE STYLE ----- */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  text-align: center;
+}
+thead tr {
+  background: #93b874;
+  color: white;
+  border-radius: 8px;
+}
+th {
+  padding: 12px;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.6px;
+}
+tbody tr {
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+}
+tbody tr:hover {
+  transform: scale(1.01);
+  box-shadow: 0 5px 15px rgba(147,184,116,0.3);
+}
+td {
+  padding: 12px;
+  border-top: 1px solid #e5eddf;
+  border-bottom: 1px solid #e5eddf;
+}
+td input, td select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+  width: 90%;
+  transition: 0.3s;
+}
+td input:focus, td select:focus {
+  border-color: #93b874;
+  box-shadow: 0 0 5px rgba(147,184,116,0.3);
+}
+td .availability-btn {
+  padding: 6px 12px; border-radius: 6px; border:none; font-weight:600; cursor:pointer;
+  transition:0.3s; color:white;
+}
+.avail { background: #4caf50; }
+.not-avail { background: #f44336; }
+td .availability-btn:hover { transform: scale(1.05); }
+
+img { max-height: 45px; border-radius: 5px; }
+
+/* ----- RESPONSIVE ----- */
+@media(max-width:768px){
+  .input-group { flex-direction: column; }
+  .status-section { flex-direction: column; align-items:flex-start; gap:12px; }
+  .search-bar { justify-content:center; }
+  table { font-size: 0.85rem; }
+}
+
+/* ----- HIGHLIGHT ANIMATION ----- */
+.highlight {
+  animation: highlightAnim 0.6s;
+}
+@keyframes highlightAnim {
+  0% { transform: scale(1); background-color: #e0ffe0; }
+  50% { transform: scale(1.05); background-color: #c8ffc8; }
+  100% { transform: scale(1); background-color: transparent; }
+}
+</style>
+</head>
+<body>
+
+<audio id="newOrderSound" src="/sounds/liveorder.mp3" preload="auto"></audio>
+
+<header>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <img src="https://img.icons8.com/color/48/000000/admin-settings-male.png" alt="Admin Logo">
+    <h1>Admin Dashboard</h1>
+  </div>
+  <div class="header-buttons">
+    <button id="analysisBtn">Analysis</button>
+    <button id="liveOrdersBtn">Live Orders</button>
+    <button onclick="window.location.href='adminorders.html'">Order History</button>
+    <button id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<section class="dashboard">
+  <div class="status-section">
+    <div class="buttons">
+      <button class="btn open" id="openShop">Open Shop</button>
+      <button class="btn close" id="closeShop">Close Shop</button>
+      <button class="btn offline" id="toggleOrders">Pause Orders</button>
+      <button class="btn offline" id="offlineOrderBtn">Offline Order</button>
+    </div>
+    <div class="status">
+      <span id="currentDateTime" style="font-weight:bold;"></span>
+      <b>Shop Status:</b> <span id="shopStatus" style="color:red;">Loading...</span>
+    </div>
+  </div>
+
+  <div class="stats-container">
+    <div class="stat-card" id="incomeCard"><h3>💸 Today's Income</h3><p>₹<span id="income">0</span></p></div>
+    <div class="stat-card" id="liveCard"><h3>🔴 Live Orders</h3><p id="liveCount">0</p></div>
+    <div class="stat-card" id="completedCard"><h3>✅ Completed</h3><p id="completedCount">0</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Add New Menu Item</h2>
+    <div class="input-group">
+      <input type="text" id="itemName" placeholder="🍕 Item Name">
+      <input type="number" id="itemPrice" placeholder="💰 Price">
+      <select id="itemCategory">
+        <option value="Break fast">Break fast</option>
+        <option value="Snacks">Snacks</option>
+        <option value="Fast foods">Fast foods</option>
+        <option value="Hot Beverages">Hot Beverages</option>
+        <option value="Cold Beverages">Cold Beverages</option>
+      </select>
+      <input type="file" id="itemImage" accept="image/*">
+      <button class="add-btn" id="addItemBtn">Add Item</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Menu Items</h2>
+    <div class="search-bar">
+      <input type="text" id="searchBox" placeholder="🔍 Search..." onkeyup="searchMenu()">
+    </div>
+    <table id="menuTable">
+      <thead>
+        <tr>
+          <th>Image</th><th>Name</th><th>Price</th><th>Category</th><th>Availability</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+// ===== HEADER BUTTONS =====
+document.getElementById("analysisBtn").addEventListener("click", ()=>{ window.location.href = "analysis.html"; });
+document.getElementById("logoutBtn").addEventListener("click", ()=>{ 
+    localStorage.removeItem("userName"); 
+    localStorage.removeItem("userEmail"); 
+    window.location.href="/login.html"; 
+});
+document.getElementById("offlineOrderBtn").addEventListener("click", ()=> window.location.href="/offline-orders.html");
+document.getElementById("liveOrdersBtn").addEventListener("click", ()=> window.location.href="liveorders.html");
+
+// ===== SHOP STATUS =====
+let shopStatus = { isOpen:false, acceptingOrders:true };
+const savedStatus = localStorage.getItem("shopStatus");
+if(savedStatus) shopStatus = JSON.parse(savedStatus);
+
+function saveShopStatus(){ localStorage.setItem("shopStatus", JSON.stringify(shopStatus)); }
+
+function updateShopStatusDisplay(){
+    const text = !shopStatus.isOpen ? "Closed" : (shopStatus.acceptingOrders ? "Open & Accepting Orders" : "Open but Orders Paused");
+    document.getElementById("shopStatus").textContent = text;
+    document.getElementById("shopStatus").style.color = !shopStatus.isOpen ? "red" : shopStatus.acceptingOrders ? "green" : "orange";
+    document.getElementById("toggleOrders").textContent = shopStatus.acceptingOrders ? "Pause Orders" : "Resume Orders";
+}
+updateShopStatusDisplay();
+
+document.getElementById("openShop").addEventListener("click", ()=>{ shopStatus.isOpen = true; shopStatus.acceptingOrders = true; updateShopStatusDisplay(); saveShopStatus(); });
+document.getElementById("closeShop").addEventListener("click", ()=>{ shopStatus.isOpen = false; shopStatus.acceptingOrders = false; updateShopStatusDisplay(); saveShopStatus(); });
+document.getElementById("toggleOrders").addEventListener("click", ()=>{ if(!shopStatus.isOpen) return; shopStatus.acceptingOrders = !shopStatus.acceptingOrders; updateShopStatusDisplay(); saveShopStatus(); });
+
+// ===== DATE & TIME =====
+function updateDateTime(){
+    const now = new Date();
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const formatted = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} | ${now.toLocaleTimeString()}`;
+    document.getElementById("currentDateTime").textContent = formatted;
+}
+setInterval(updateDateTime,1000); updateDateTime();
+
+// ===== DASHBOARD STATS (FIXED) =====
+let notifiedOrders = new Set(JSON.parse(localStorage.getItem("notifiedOrders") || "[]"));
+
+function updateDashboardStats() {
+    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+    let totalIncome = 0, liveCount = 0, completedCount = 0;
+    const newOrderSound = document.getElementById("newOrderSound");
+    let hasNewOrder = false;
+
+    orders.forEach(order => {
+        if(!isToday(order.createdAt)) return;
+
+        if(order.paymentStatus === "Paid") totalIncome += Number(order.totalAmount || 0);
+
+        if(order.paymentStatus === "Paid" && order.status !== "Dispatched") {  // <-- FIXED
+            liveCount++;
+            if(!notifiedOrders.has(order.id)){
+                hasNewOrder = true;
+                notifiedOrders.add(order.id);
+            }
+        } else if(order.status === "Completed") {
+            completedCount++;
+        }
+    });
+
+    if(hasNewOrder){
+        newOrderSound.play().catch(e=>console.log("Sound blocked:", e));
+        localStorage.setItem("notifiedOrders", JSON.stringify([...notifiedOrders]));
+        const liveCard = document.getElementById("liveCard");
+        liveCard.classList.add("highlight");
+        setTimeout(()=>liveCard.classList.remove("highlight"), 600);
+    }
+
+    document.getElementById("income").textContent = totalIncome.toFixed(2);
+    document.getElementById("liveCount").textContent = liveCount; // <-- now matches liveorders.html
+    document.getElementById("completedCount").textContent = completedCount;
+    localStorage.setItem("todayIncome", totalIncome.toFixed(2));
+}
+
+
+updateDashboardStats();
+setInterval(updateDashboardStats, 5000);
+
+// ===== MENU MANAGEMENT =====
+let fullMenu = [];
+
+async function loadMenu(){
+    try{
+        const res = await fetch("/menu");
+        fullMenu = await res.json();
+        renderMenuTable();
+    } catch(err){ console.error(err); }
+}
+
+function renderMenuTable(){
+    const tbody = document.querySelector("#menuTable tbody");
+    tbody.innerHTML = "";
+    fullMenu.forEach(item=>{
+        const tr = document.createElement("tr");
+        let imgSrc = item.image || "https://via.placeholder.com/50";
+        tr.innerHTML = `
+            <td><img src="${imgSrc}" alt="${item.name}"></td>
+            <td><input type="text" class="edit-name" value="${item.name}" data-id="${item.id}"></td>
+            <td><input type="number" class="edit-price" value="${item.price}" data-id="${item.id}"></td>
+            <td>
+                <select class="edit-category" data-id="${item.id}">
+                    <option value="Break fast" ${item.category==="Break fast"?"selected":""}>Break fast</option>
+                    <option value="Snacks" ${item.category==="Snacks"?"selected":""}>Snacks</option>
+                    <option value="Fast foods" ${item.category==="Fast foods"?"selected":""}>Fast foods</option>
+                    <option value="Hot Beverages" ${item.category==="Hot Beverages"?"selected":""}>Hot Beverages</option>
+                    <option value="Cold Beverages" ${item.category==="Cold Beverages"?"selected":""}>Cold Beverages</option>
+                </select>
+            </td>
+            <td>
+                <button class="availability-btn ${item.available?'avail':'not-avail'}" data-id="${item.id}">
+                    ${item.available?'Available':'Not Available'}
+                </button>
+            </td>
+            <td>
+                <button class="add-btn update-btn" data-id="${item.id}">Update</button>
+                <button class="btn close remove-btn" data-id="${item.id}">Remove</button>
+            </td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+document.querySelector("#menuTable tbody").addEventListener("click", async e=>{
+    if(!e.target.classList.contains("availability-btn")) return;
+    const id = e.target.dataset.id;
+    const itemIndex = fullMenu.findIndex(i=>i.id==id);
+    if(itemIndex===-1) return;
+    fullMenu[itemIndex].available = !fullMenu[itemIndex].available;
+    try{
+        await fetch("/menu/update-availability", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({id, available: fullMenu[itemIndex].available})
+        });
+    } catch(err){ console.error("Failed to update availability:", err); }
+    renderMenuTable();
+});
+
+document.getElementById("addItemBtn").addEventListener("click", async ()=>{
+    const name = document.getElementById("itemName").value.trim();
+    const price = document.getElementById("itemPrice").value.trim();
+    const category = document.getElementById("itemCategory").value;
+    const fileInput = document.getElementById("itemImage");
+    if(!name || !price){ alert("Enter name & price"); return; }
+    let imageBase64 = "";
+    if(fileInput.files.length>0){
+        const file = fileInput.files[0];
+        imageBase64 = await new Promise(resolve=>{
+            const reader = new FileReader();
+            reader.onload = e=>resolve(e.target.result);
+            reader.readAsDataURL(file);
+        });
+    }
+    await fetch("/menu/add",{method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name, price, category, image:imageBase64})});
+    document.getElementById("itemName").value="";
+    document.getElementById("itemPrice").value="";
+    fileInput.value="";
+    loadMenu();
+});
+
+function searchMenu(){
+    const query = document.getElementById("searchBox").value.toLowerCase();
+    const rows = document.querySelectorAll("#menuTable tbody tr");
+    rows.forEach(row=>{
+        const name = row.querySelector(".edit-name").value.toLowerCase();
+        const category = row.querySelector(".edit-category").value.toLowerCase();
+        row.style.display = (name.includes(query) || category.includes(query)) ? "" : "none";
+    });
+}
+
+loadMenu();
+</script>
+</body>
+</html>

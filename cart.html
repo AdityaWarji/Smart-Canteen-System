@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Campus Canteen | Checkout</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<style>
+/* ===== General Styles ===== */
+body {
+  font-family: "Poppins", sans-serif;
+  background: url('images/homebackground.jpg') no-repeat center center fixed;
+  background-size: cover;
+  margin: 0;
+  padding: 0;
+  color: #2d2d2d;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  backdrop-filter: blur(6px);
+  z-index: -1;
+  background: rgba(255,255,255,0.3);
+}
+.container {
+  background: #fff;
+  max-width: 850px;
+  margin: 70px auto;
+  padding: 40px 50px;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(123,44,191,0.3);
+  text-align: center;
+}
+.progress { display: flex; justify-content: space-between; margin-bottom: 40px; position: relative; }
+.progress::before { content: ""; position: absolute; top: 50%; left: 10%; right: 10%; height: 4px; background: #eee; z-index: 0; transform: translateY(-50%); }
+.step { background: #eee; width: 45px; height: 45px; border-radius: 50%; line-height: 45px; color: #666; font-weight: bold; z-index: 1; transition: 0.3s; }
+.step.active { background: #7b2cbf; color: #fff; transform: scale(1.1); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th, td { padding: 12px 10px; border-bottom: 1px solid #eee; text-align: center; }
+th { background: #7b2cbf; color: #fff; }
+.qty-btn { background: #7b2cbf; color: #fff; border: none; border-radius: 6px; padding: 3px 10px; font-size: 16px; cursor: pointer; }
+.qty-display { margin: 0 6px; font-weight: bold; }
+button { padding: 12px 18px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; margin: 8px; transition: 0.3s; }
+button.primary { background: #7b2cbf; color: #fff; }
+button.primary:hover { background: #9d4edd; }
+button.secondary { background: #fff; color: #7b2cbf; border: 2px solid #7b2cbf; }
+button.secondary:hover { background: #f3e8fd; }
+.section { display: none; animation: fadeIn 0.7s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from {opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }
+#paymentSection img { width: 220px; height: 220px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(123,44,191,0.2); }
+.order-placed { display: flex; flex-direction: column; align-items: center; justify-content: center; animation: scaleIn 0.7s ease forwards; }
+.order-placed .icon { width: 100px; height: 100px; border-radius: 50%; background: #1ece41; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; transform: scale(0); animation: pop 0.6s ease forwards; }
+.order-placed .icon::after { content: '✓'; font-size: 50px; color: #fff; animation: pop 0.6s ease 0.3s forwards; }
+@keyframes pop { from {transform: scale(0);} to {transform: scale(1);} }
+@keyframes scaleIn { from {opacity:0; transform: scale(0.7);} to {opacity:1; transform: scale(1);} }
+
+/* ===== Order Type Styles ===== */
+.order-type-wrap { margin-top: 18px; text-align: center; }
+.order-type-buttons { display:flex; gap:10px; justify-content:center; margin:10px 0; }
+.order-type-btn {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #dcd7ee;
+  background: #f2efff;
+  cursor: pointer;
+  font-weight: 600;
+}
+.order-type-btn.selected {
+  background: linear-gradient(90deg,#7b2cbf,#9d4edd);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(124,63,200,0.18);
+}
+.time-selectors { margin-top: 10px; display:flex; gap:8px; align-items:center; justify-content:center; }
+.time-selectors select {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #dcd7ee;
+  font-weight: 600;
+  background: #fff;
+}
+.time-sample { margin-top:8px; color:#666; font-size:13px; }
+@media (max-width: 600px) { .container { padding: 25px; } th, td { font-size: 13px; padding: 10px; } .time-selectors { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="progress">
+    <div class="step active" id="step1">1</div>
+    <div class="step" id="step2">2</div>
+    <div class="step" id="step3">3</div>
+  </div>
+
+  <!-- Step 1: Order Summary -->
+  <div id="orderSection" class="section active">
+    <h2>🛍️ Review Your Order</h2>
+    <table id="cartTable">
+      <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Action</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Total: ₹<span id="total">0</span></h3>
+
+    <!-- Order type selection -->
+    <div class="order-type-wrap">
+      <label style="font-weight:700;">Order Type</label>
+      <div class="order-type-buttons" id="orderTypeButtons">
+        <div id="instantBtn" class="order-type-btn">Instant Order</div>
+        <div id="preBtn" class="order-type-btn">Pre-Order</div>
+      </div>
+      <div id="timeArea" style="display:none;">
+        <div class="time-selectors">
+          <select id="hourSelect"><option value="">HH</option></select>
+          <select id="minuteSelect"><option value="">MM</option></select>
+          <select id="ampmSelect"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
+        </div>
+        <div class="time-sample">Example format: <strong id="sampleTime">6:30 AM</strong></div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;">
+      <button class="primary" id="checkoutBtn" disabled>Proceed to Payment</button><br>
+      <button class="secondary" onclick="window.location.href='home.html'">Back to Menu</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Payment -->
+  <div id="paymentSection" class="section">
+    <h2>💳 Pay Using UPI</h2>
+    <img id="qrCode" src="" alt="QR Code">
+    <p>Scan the QR code to complete your payment</p>
+    <button class="primary" id="confirmBtn">✅ I Have Paid</button>
+  </div>
+
+  <!-- Step 3: Order Placed Animation -->
+  <div id="confirmSection" class="section">
+    <div class="order-placed">
+      <div class="icon"></div>
+      <h2>🎉 Order Confirmed!</h2>
+      <p id="confirmedText">Thank you! Your food will be delivered soon 🍔</p>
+      <button class="secondary" onclick="window.location.href='home.html'">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+const tbody = document.querySelector("#cartTable tbody");
+const userEmail = localStorage.getItem("userEmail");
+const studentName = localStorage.getItem("userName") || (userEmail ? userEmail.split("@")[0] : "Student");
+if(!userEmail){ window.location.href = "login.html"; }
+
+let currentOrderId = null;
+let orderType = localStorage.getItem("orderType") || "";
+let pickupTime = localStorage.getItem("pickupTime") || "";
+
+const instantBtn = document.getElementById('instantBtn');
+const preBtn = document.getElementById('preBtn');
+const timeArea = document.getElementById('timeArea');
+const checkoutBtn = document.getElementById('checkoutBtn');
+const sampleTimeEl = document.getElementById('sampleTime');
+const hourSelect = document.getElementById('hourSelect');
+const minuteSelect = document.getElementById('minuteSelect');
+const ampmSelect = document.getElementById('ampmSelect');
+
+function setStep(n){
+  document.querySelectorAll('.step').forEach((s,i)=> s.classList.toggle('active', i<n));
+  document.querySelectorAll('.section').forEach((sec,i)=> sec.classList.toggle('active', i===n-1));
+}
+
+function renderCart(){
+  tbody.innerHTML="";
+  let total=0;
+  if(cart.length===0){
+    tbody.innerHTML="<tr><td colspan='4'>Your cart is empty 🛒</td></tr>";
+    checkoutBtn.disabled=true;
+    document.getElementById("total").innerText=0;
+    return;
+  }
+  cart.forEach((item,i)=>{
+    const itemQty = item.qty || 1;
+    total += item.price*itemQty;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${item.name}</td><td><button class="qty-btn" onclick="changeQty(${i},-1)">−</button><span class="qty-display">${itemQty}</span><button class="qty-btn" onclick="changeQty(${i},1)">+</button></td><td>₹${item.price*itemQty}</td><td><button class="qty-btn" style="background:#9d4edd" onclick="removeItem(${i})">x</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("total").innerText = total;
+  checkoutBtn.disabled = (cart.length===0) || (orderType==='' ) || (orderType==='preorder' && !pickupTime);
+}
+renderCart();
+
+function changeQty(i,delta){ cart[i].qty = Math.max(1,(cart[i].qty||1)+delta); localStorage.setItem("cart",JSON.stringify(cart)); renderCart(); }
+function removeItem(i){ cart.splice(i,1); localStorage.setItem("cart",JSON.stringify(cart)); renderCart(); }
+
+function setOrderTypeUI(type){
+  orderType = type;
+  localStorage.setItem('orderType', orderType);
+  if(type==='instant'){
+    instantBtn.classList.add('selected'); preBtn.classList.remove('selected'); timeArea.style.display='none'; pickupTime=""; localStorage.setItem('pickupTime','');
+  } else { preBtn.classList.add('selected'); instantBtn.classList.remove('selected'); timeArea.style.display='block'; }
+  checkoutBtn.disabled = (cart.length===0) || (orderType==='' ) || (orderType==='preorder' && !pickupTime);
+}
+
+instantBtn.addEventListener('click', ()=>{ setOrderTypeUI('instant'); renderCart(); });
+preBtn.addEventListener('click', ()=>{ setOrderTypeUI('preorder'); renderCart(); });
+
+for(let h=1; h<=12; h++){ let o=document.createElement('option'); o.value=String(h); o.textContent=String(h); hourSelect.appendChild(o); }
+for(let m=0; m<60; m++){ let o=document.createElement('option'); o.value=String(m).padStart(2,'0'); o.textContent=String(m).padStart(2,'0'); minuteSelect.appendChild(o); }
+
+function restoreTimeToSelects(timeStr){ if(!timeStr) return; const parts=timeStr.split(' '); if(parts.length!==2) return; const [hm,ap]=parts; const [h,m]=hm.split(':'); if(h&&m&&ap){ hourSelect.value=h; minuteSelect.value=m; ampmSelect.value=ap; } }
+restoreTimeToSelects(pickupTime);
+function updatePickupTimeFromSelects(){ const h=hourSelect.value, m=minuteSelect.value, ap=ampmSelect.value; if(h&&m&&ap){ pickupTime=`${Number(h)}:${m} ${ap}`; sampleTimeEl.textContent=pickupTime; localStorage.setItem('pickupTime',pickupTime); checkoutBtn.disabled=false; } else { pickupTime=""; localStorage.setItem('pickupTime',''); checkoutBtn.disabled=true; } renderCart(); }
+hourSelect.addEventListener('change', updatePickupTimeFromSelects);
+minuteSelect.addEventListener('change', updatePickupTimeFromSelects);
+ampmSelect.addEventListener('change', updatePickupTimeFromSelects);
+
+document.getElementById('checkoutBtn').addEventListener('click', async()=>{
+  if(cart.length===0){ alert('Cart empty'); return;}
+  if(!orderType){ alert('Select order type'); return;}
+  if(orderType==='preorder' && !pickupTime){ alert('Select pickup time'); return;}
+  try{
+    const res = await fetch('/order/initiate',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:userEmail,items:cart}) });
+    if(!res.ok) throw new Error('Failed to initiate order');
+    const data = await res.json();
+    currentOrderId = data.orderId;
+    document.getElementById('qrCode').src = data.qrCode || '';
+    setStep(2);
+  } catch(err){ console.error(err); alert('Failed to generate QR'); }
+});
+
+document.getElementById('confirmBtn').addEventListener('click', async()=>{
+  if(!currentOrderId){ alert('No order'); return;}
+  try{
+    const res = await fetch('/order/confirm',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ orderId:currentOrderId,email:userEmail,orderType:orderType,pickupTime:orderType==='preorder'?pickupTime:'Instant' }) });
+    if(!res.ok) throw new Error('Failed');
+    const finalOrder = { id:currentOrderId, studentName, email:userEmail, items:cart, totalAmount:cart.reduce((s,i)=>s+(i.price*(i.qty||1)),0), status:'Confirmed', paymentStatus:'Paid', orderType, pickupTime:orderType==='preorder'?pickupTime:'Instant', createdAt:new Date().toISOString() };
+    orders.push(finalOrder); localStorage.setItem('orders',JSON.stringify(orders));
+    localStorage.setItem('pickupTime', finalOrder.pickupTime || ''); localStorage.setItem('orderType', finalOrder.orderType || '');
+    cart=[]; localStorage.setItem('cart',JSON.stringify(cart)); renderCart();
+    const confirmText=document.getElementById('confirmedText');
+    confirmText.textContent= finalOrder.orderType==='preorder'?`Order confirmed! Pickup at ${finalOrder.pickupTime}. Thank you!`:'Order confirmed! Your food will be prepared shortly. Thank you!';
+    setStep(3);
+  } catch(err){ console.error(err); alert('Failed to confirm payment'); }
+});
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(orderType==='instant') setOrderTypeUI('instant');
+  if(orderType==='preorder'){ setOrderTypeUI('preorder'); restoreTimeToSelects(localStorage.getItem('pickupTime')||''); updatePickupTimeFromSelects(); }
+  renderCart();
+});
+</script>
+
+</body>
+</html>

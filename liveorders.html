@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍔 Live Orders - Campus Canteen</title>
+<style>
+body { font-family: "Poppins", sans-serif; background: #e5eddf; margin: 0; padding: 0; color: #333; }
+header { display: flex; justify-content: space-between; align-items: center; background: #93b874; color: white; padding: 15px 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+header h1 { margin: 0; font-size: 1.8rem; }
+header button { background: white; color: #93b874; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; margin-left: 10px; }
+header button:hover { background: #93b874; color: white; }
+section { padding: 30px; max-width: 1400px; margin: auto; }
+table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+th, td { padding: 14px; text-align: center; border-bottom: 1px solid #eee; }
+th { background: #93b874; color: white; font-size: 16px; }
+tr:hover td { background: #d6e5c8; }
+.statusBtn { padding: 6px 10px; margin: 2px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; transition: 0.3s; color: white; }
+.pending { background: #f0ad4e; }
+.preparing { background: #5bc0de; }
+.completed { background: #5cb85c; }
+.dispatched { background: #0275d8; }
+.statusBtn:hover { transform: scale(1.05); filter: brightness(1.1); }
+.statusBtn.active { filter: brightness(1.3); transform: scale(1.1); cursor: default; }
+tr.dispatchedRow { background: #d4edda !important; } /* light green for dispatched */
+.empty { text-align: center; color: #999; font-style: italic; padding: 20px; }
+#toast { visibility: hidden; min-width: 250px; background-color: #4CAF50; color: white; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 1; right: 30px; bottom: 30px; font-weight: 500; transition: visibility 0s, opacity 0.5s linear; opacity: 0; }
+#toast.show { visibility: visible; opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍔 Live Orders</h1>
+  <div>
+    <button onclick="window.location.href='dashboard.html'">Dashboard</button>
+    <button onclick="window.location.href='adminorders.html'">Orders History</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<section>
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Student Name</th>
+        <th>Email</th>
+        <th>Items</th>
+        <th>Quantity</th>
+        <th>Total (₹)</th>
+        <th>Order Type</th>
+        <th>Pickup Time</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<div id="toast">Order dispatched successfully ✅</div>
+
+<script>
+// Ensure orders exist
+if (!localStorage.getItem("orders")) localStorage.setItem("orders", JSON.stringify([]));
+
+const loggedInName = localStorage.getItem("userName") || "Unknown";
+const loggedInEmail = localStorage.getItem("userEmail") || "Unknown";
+
+// Logout
+function logout(){
+  localStorage.removeItem("userName");
+  localStorage.removeItem("userEmail");
+  localStorage.removeItem("adminEmail");
+  window.location.href="login.html";
+}
+
+// Toast
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
+// Load Live Orders
+function loadLiveOrders(){
+  const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+  const tbody = document.querySelector("#ordersTable tbody");
+  tbody.innerHTML = "";
+
+  if(orders.length === 0){
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">No live orders right now 😊</td></tr>`;
+    return;
+  }
+
+  orders.forEach((order, index) => {
+    const itemsStr = order.items?.map(i => `${i.name} (₹${i.price})`).join(", ") || "";
+    const quantity = order.items?.reduce((sum,i)=>sum+(i.qty||1),0) || 0;
+    const nameToShow = order.studentName || loggedInName;
+    const emailToShow = order.email || loggedInEmail;
+
+    // All status buttons, highlight current
+    const buttons = `
+      <button class="statusBtn pending ${order.status==="Pending"?"active":""}" data-id="${order.id}" data-status="Pending">Pending</button>
+      <button class="statusBtn preparing ${order.status==="Preparing"?"active":""}" data-id="${order.id}" data-status="Preparing">Preparing</button>
+      <button class="statusBtn completed ${order.status==="Completed"?"active":""}" data-id="${order.id}" data-status="Completed">Completed</button>
+      <button class="statusBtn dispatched ${order.status==="Dispatched"?"active":""}" data-id="${order.id}" data-status="Dispatched">Dispatched</button>
+    `;
+
+    const tr = document.createElement("tr");
+    tr.className = order.status === "Dispatched" ? "dispatchedRow" : "";
+    tr.innerHTML = `
+      <td>${index+1}</td>
+      <td>${nameToShow}</td>
+      <td>${emailToShow}</td>
+      <td>${itemsStr}</td>
+      <td>${quantity}</td>
+      <td>₹${order.totalAmount || 0}</td>
+      <td>${order.orderType ? order.orderType.charAt(0).toUpperCase()+order.orderType.slice(1) : "Instant"}</td>
+      <td>${order.pickupTime || "-"}</td>
+      <td>${buttons}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Handle status change
+document.querySelector("#ordersTable tbody").addEventListener("click", e => {
+  if(!e.target.classList.contains("statusBtn")) return;
+
+  const orderId = parseInt(e.target.dataset.id);
+  const newStatus = e.target.dataset.status;
+  let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+  orders = orders.map(o => {
+    if(o.id === orderId){
+      o.status = newStatus;
+    }
+    return o;
+  });
+
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+  if(newStatus === "Dispatched"){
+    showToast("✅ Order has been dispatched successfully!");
+  }
+
+  loadLiveOrders(); // refresh table
+});
+
+// Auto refresh
+setInterval(loadLiveOrders, 5000);
+loadLiveOrders();
+</script>
+
+</body>
+</html>
+  

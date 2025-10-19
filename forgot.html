@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Forgot Password - CampusCanteen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ================== Body & Background ================== */
+body {
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: #101010;
+}
+body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: url('images/loginpage1.jpg') no-repeat center center fixed;
+    background-size: cover;
+    filter: brightness(0.5);
+    z-index: -1;
+}
+
+/* ================== Card Container ================== */
+.card {
+    display: flex;
+    width: 80%;
+    max-width: 900px;
+    height: 520px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* ================== Left Panel (Forgot Password Form) ================== */
+.left-panel {
+    flex: 1;
+    padding: 50px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.left-panel h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 28px;
+    text-align: center;
+}
+
+/* Inputs */
+input[type="email"], input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #fafafa;
+    color: #333;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+input:focus {
+    border: 1px solid #6a1b9a;
+    outline: none;
+    box-shadow: 0 0 6px rgba(106, 27, 154, 0.4);
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+#sendCodeBtn {
+    background: #8e24aa;
+}
+#sendCodeBtn:hover {
+    background: #7b1fa2;
+}
+#resetBtn {
+    background: #6a1b9a;
+}
+#resetBtn:hover {
+    background: #5a1384;
+    box-shadow: 0 0 10px rgba(106, 27, 154, 0.3);
+}
+
+/* Messages */
+#message, #resetMsg {
+    margin-top: 8px;
+    font-size: 14px;
+    text-align: center;
+    font-weight: bold;
+}
+#message { color: #2e7d32; }
+#resetMsg { color: #d32f2f; }
+
+/* Back link */
+.back-login {
+    text-align: center;
+    margin-top: 20px;
+}
+.back-login a {
+    color: #6a1b9a;
+    text-decoration: none;
+    font-weight: bold;
+}
+.back-login a:hover {
+    text-decoration: underline;
+}
+
+/* ================== Right Panel (Branding) ================== */
+.right-panel {
+    flex: 1;
+    background: linear-gradient(135deg, #6a1b9a, #9c27b0);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    animation: slideInRight 1.2s ease-out forwards;
+    background-size: cover;
+}
+
+
+/* Transition effects for right panel */
+@keyframes slideInRight {
+    0% {
+        opacity: 0;
+        transform: translateX(80px);
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+        filter: blur(0);
+    }
+}
+
+
+
+.right-panel img {
+    width: 220px;
+    height: auto;
+    margin-bottom: 25px;
+    animation: fadeIn 1.5s ease-out;
+}
+.right-panel h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+    animation: fadeInUp 1.8s ease-out;
+}
+.right-panel p {
+    font-size: 16px;
+    max-width: 300px;
+    line-height: 1.5;
+    animation: fadeInUp 2s ease-out;
+}
+
+/* Subtle text animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .card {
+        flex-direction: column;
+        height: auto;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <!-- Left Side: Forgot Password Form -->
+    <div class="left-panel">
+        <h2>Forgot Password</h2>
+
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <button id="sendCodeBtn">Send Reset Code</button>
+        <div id="message"></div>
+
+        <hr style="margin: 20px 0; border-color: #ddd;">
+
+        <input type="text" id="token" placeholder="Enter Reset Code" required>
+        <input type="password" id="newPassword" placeholder="Enter New Password" required>
+        <button id="resetBtn">Reset Password</button>
+        <div id="resetMsg"></div>
+
+        <div class="back-login">
+            <a href="login.html">← Back to Login</a>
+        </div>
+    </div>
+
+    <!-- Right Side: Branding with Transition -->
+    <div class="right-panel">
+        <img src="images/logo1.png" alt="CampusCanteen Logo">
+        <h1>CampusCanteen</h1>
+        <p>Delicious meals, faster service, and a smarter way to eat on campus.</p>
+    </div>
+</div>
+
+<script>
+const sendCodeBtn = document.getElementById("sendCodeBtn");
+const resetBtn = document.getElementById("resetBtn");
+const emailInput = document.getElementById("email");
+const tokenInput = document.getElementById("token");
+const newPasswordInput = document.getElementById("newPassword");
+const message = document.getElementById("message");
+const resetMsg = document.getElementById("resetMsg");
+
+sendCodeBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    if (!email) { 
+        message.style.color = "red"; 
+        message.textContent = "Please enter your email."; 
+        return; 
+    }
+    try {
+        const res = await fetch("/forgot-password", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (res.ok) { 
+            message.style.color = "green"; 
+            message.textContent = data.msg || "Reset code sent to your email!"; 
+        } else { 
+            message.style.color = "red"; 
+            message.textContent = data.msg || "Email not found."; 
+        }
+    } catch {
+        message.style.color = "red"; 
+        message.textContent = "Server error. Try again later.";
+    }
+});
+
+resetBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    const token = tokenInput.value.trim();
+    const newPassword = newPasswordInput.value.trim();
+    if (!email || !token || !newPassword) { 
+        resetMsg.style.color = "red"; 
+        resetMsg.textContent = "All fields are required."; 
+        return; 
+    }
+    try {
+        const res = await fetch("/reset-password", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ email, token, newPassword })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            resetMsg.style.color = "green";
+            resetMsg.textContent = "Password reset successful! Redirecting...";
+            setTimeout(() => (window.location.href = "login.html"), 2000);
+        } else { 
+            resetMsg.style.color = "red"; 
+            resetMsg.textContent = data.msg || "Invalid or expired code."; 
+        }
+    } catch {
+        resetMsg.style.color = "red";
+        resetMsg.textContent = "Server error. Try again later.";
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Canteen | Checkout</title>
+<style>
+/* ===== BASE STYLES ===== */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #e4efdc;
+  color: #333;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+  background: #ffffff;
+  max-width: 900px;
+  margin: 70px auto;
+  padding: 40px 50px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  text-align: center;
+}
+
+/* ===== HEADING ===== */
+.container h2 {
+  color: #93b874;
+  margin-bottom: 30px;
+  font-size: 1.8rem;
+}
+
+/* ===== CART ITEMS ===== */
+#cartItems {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 25px;
+  align-items: center;
+}
+
+.cart-item {
+  background: #f9fdf4;
+  border-radius: 20px;
+  padding: 20px 25px;
+  width: 100%;
+  max-width: 600px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  transition: 0.3s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cart-item:hover {
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 65%;
+  text-align: left;
+}
+.item-left h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #222;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.item-left .item-price {
+  font-size: 14px;
+  color: #93b874;
+  font-weight: 600;
+}
+.item-left small {
+  font-size: 12px;
+  color: #666;
+}
+
+/* ===== ITEM RIGHT CONTROLS ===== */
+.item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #e4efdc;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.qty-btn {
+  border: none;
+  background: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #93b874;
+  font-weight: bold;
+}
+
+.remove-btn {
+  background: #e57373;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.3s;
+}
+.remove-btn:hover { background: #d04f4f; }
+
+/* ===== INPUT ===== */
+input[type="text"] {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 15px;
+  border: 1px solid #93b874;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  outline: none;
+  transition: 0.3s;
+}
+input[type="text"]:focus {
+  box-shadow: 0 0 8px rgba(147,184,116,0.4);
+}
+
+/* ===== BUTTONS ===== */
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-weight: 600;
+}
+
+button.primary {
+  background: #93b874;
+  color: #fff;
+}
+button.primary:hover { background: #7aa55b; }
+
+button.secondary {
+  background: #ffffff;
+  color: #93b874;
+  border: 2px solid #93b874;
+}
+button.secondary:hover {
+  background: #93b874;
+  color: #fff;
+}
+
+/* ===== TOTAL SECTION ===== */
+.total-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #222;
+}
+
+/* ===== BUTTON CONTAINER ===== */
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .container { padding: 25px; margin: 50px 15px; }
+  .item-left { max-width: 60%; }
+  .qty-btn { font-size: 14px; }
+  .total-section { flex-direction: column; gap: 10px; align-items: flex-start; }
+  .button-group { flex-direction: column; gap: 10px; align-items: stretch; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🍔 Your Offline Cart</h2>
+
+  <div id="cartItems"></div>
+
+  <div class="total-section">
+    <span>Total:</span>
+    <span>₹<span id="total">0</span></span>
+  </div>
+
+  <input type="text" id="studentNameInput" placeholder="Enter Student Name" />
+
+  <div class="button-group">
+    <button class="primary" id="checkoutBtn">Place Order</button>
+    <button class="secondary" onclick="window.location.href='offline-orders.html'">Back to Menu</button>
+  </div>
+</div>
+
+<script>
+// Offline cart and orders
+let cart = JSON.parse(localStorage.getItem("offlineCart") || "[]");
+let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+// Render cart items
+function renderCart(){
+  const container = document.getElementById("cartItems");
+  container.innerHTML = "";
+  let total = 0;
+  if(cart.length === 0){
+    container.innerHTML = "<p>Your cart is empty 🛒</p>";
+    document.getElementById("checkoutBtn").disabled = true;
+    document.getElementById("total").innerText = 0;
+    return;
+  }
+  document.getElementById("checkoutBtn").disabled = false;
+
+  cart.forEach((item, i)=>{
+    const qty = item.qty || 1;
+    total += item.price * qty;
+
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      <div class="item-left">
+        <h4>${item.name}</h4>
+        <span class="item-price">₹${item.price*qty}</span>
+        <small>Student: ${item.studentName || "Not Assigned"}</small>
+      </div>
+      <div class="item-right">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${i}, -1)">−</button>
+          <span class="qty-display">${qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${i})">Remove</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+renderCart();
+
+// Quantity change
+function changeQty(i, delta){
+  cart[i].qty = Math.max(1, (cart[i].qty || 1) + delta);
+  localStorage.setItem("offlineCart", JSON.stringify(cart));
+  renderCart();
+}
+
+// Remove item
+function removeItem(i){
+  cart.splice(i, 1);
+  localStorage.setItem("offlineCart", JSON.stringify(cart));
+  renderCart();
+}
+
+// Place order & get backend QR
+document.getElementById("checkoutBtn").addEventListener("click", async ()=>{
+  if(cart.length === 0){ alert("Cart is empty."); return; }
+
+  const studentName = document.getElementById("studentNameInput").value.trim();
+  if(!studentName){ alert("Please enter the student name."); return; }
+
+  cart = cart.map(item => ({ ...item, studentName }));
+
+  try {
+    const res = await fetch("/order/initiate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: studentName + "@campus.com",
+        items: cart
+      })
+    });
+
+    if(!res.ok) throw new Error("Failed to generate QR");
+
+    const data = await res.json();
+
+    const newOrder = {
+      id: data.orderId,
+      items: cart,
+      totalAmount: cart.reduce((sum, i) => sum + i.price*(i.qty||1), 0),
+      createdAt: new Date().toISOString(),
+      status: "Pending",
+      paymentStatus: "Unpaid",
+      qrCode: data.qrCode,
+      upiLink: data.upiLink,
+      studentName
+    };
+
+    orders.push(newOrder);
+    localStorage.setItem("orders", JSON.stringify(orders));
+    localStorage.setItem("offlineCart", JSON.stringify([]));
+    localStorage.setItem("currentOfflineOrder", JSON.stringify(newOrder));
+
+    window.location.href = "offline-payment.html";
+
+  } catch(err){
+    console.error(err);
+    alert("Failed to generate QR. Please try again.");
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Campus Canteen | Checkout</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<style>
+/* ===== General Styles ===== */
+body {
+  font-family: "Poppins", sans-serif;
+  background: url('images/homebackground.jpg') no-repeat center center fixed;
+  background-size: cover;
+  margin: 0;
+  padding: 0;
+  color: #2d2d2d;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  backdrop-filter: blur(6px);
+  z-index: -1;
+  background: rgba(255,255,255,0.3);
+}
+.container {
+  background: #fff;
+  max-width: 850px;
+  margin: 70px auto;
+  padding: 40px 50px;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(123,44,191,0.3);
+  text-align: center;
+}
+.progress { display: flex; justify-content: space-between; margin-bottom: 40px; position: relative; }
+.progress::before { content: ""; position: absolute; top: 50%; left: 10%; right: 10%; height: 4px; background: #eee; z-index: 0; transform: translateY(-50%); }
+.step { background: #eee; width: 45px; height: 45px; border-radius: 50%; line-height: 45px; color: #666; font-weight: bold; z-index: 1; transition: 0.3s; }
+.step.active { background: #7b2cbf; color: #fff; transform: scale(1.1); }
+
+button { padding: 12px 18px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; margin: 8px; transition: 0.3s; }
+button.primary { background: #7b2cbf; color: #fff; }
+button.primary:hover { background: #9d4edd; }
+button.secondary { background: #fff; color: #7b2cbf; border: 2px solid #7b2cbf; }
+button.secondary:hover { background: #f3e8fd; }
+
+.section { display: none; animation: fadeIn 0.7s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from {opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }
+
+#paymentSection img { width: 220px; height: 220px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(123,44,191,0.2); }
+
+.order-type-wrap { margin-top: 18px; text-align: center; }
+.order-type-buttons { display:flex; gap:10px; justify-content:center; margin:10px 0; }
+.order-type-btn { padding: 10px 14px; border-radius: 8px; border: 1px solid #dcd7ee; background: #f2efff; cursor: pointer; font-weight: 600; }
+.order-type-btn.selected { background: linear-gradient(90deg,#7b2cbf,#9d4edd); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(124,63,200,0.18); }
+.time-selectors { margin-top: 10px; display:flex; gap:8px; align-items:center; justify-content:center; }
+.time-selectors select { padding: 8px 10px; border-radius: 6px; border: 1px solid #dcd7ee; font-weight: 600; background: #fff; }
+.time-sample { margin-top:8px; color:#666; font-size:13px; }
+
+#confirmationMsg { margin-top: 20px; color: #1e7d1e; font-weight: 600; display: none; }
+
+@media (max-width: 600px) { .container { padding: 25px; } .time-selectors { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="progress">
+    <div class="step active" id="step1">1</div>
+  </div>
+
+  <div id="paymentSection" class="section active">
+    <h2>💳 Pay Using UPI</h2>
+    <img id="qrCode" src="" alt="QR Code">
+
+    <div class="order-type-wrap">
+      <label style="font-weight:700;">Order Type</label>
+      <div class="order-type-buttons" id="orderTypeButtons">
+        <div id="instantBtn" class="order-type-btn">Instant Order</div>
+        <div id="preBtn" class="order-type-btn">Pre-Order</div>
+      </div>
+      <div id="timeArea" style="display:none;">
+        <div class="time-selectors">
+          <select id="hourSelect"><option value="">HH</option></select>
+          <select id="minuteSelect"><option value="">MM</option></select>
+          <select id="ampmSelect"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
+        </div>
+        <div class="time-sample">Example format: <strong id="sampleTime">6:30 AM</strong></div>
+      </div>
+    </div>
+
+    <button class="primary" id="confirmBtn" disabled>✅ I Have Paid</button>
+    <div id="confirmationMsg">✅ Your order has been sent to Live Orders!</div>
+  </div>
+</div>
+
+<script>
+const userEmail = localStorage.getItem("userEmail");
+const studentName = localStorage.getItem("userName") || (userEmail ? userEmail.split("@")[0] : "Student");
+if(!userEmail){ window.location.href = "login.html"; }
+
+let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+let currentOrderId = null;
+let orderType = '';
+let pickupTime = '';
+
+const instantBtn = document.getElementById('instantBtn');
+const preBtn = document.getElementById('preBtn');
+const timeArea = document.getElementById('timeArea');
+const confirmBtn = document.getElementById('confirmBtn');
+const sampleTimeEl = document.getElementById('sampleTime');
+const hourSelect = document.getElementById('hourSelect');
+const minuteSelect = document.getElementById('minuteSelect');
+const ampmSelect = document.getElementById('ampmSelect');
+const confirmationMsg = document.getElementById('confirmationMsg');
+
+function setOrderTypeUI(type){
+  orderType = type;
+  if(type==='instant'){
+    instantBtn.classList.add('selected'); preBtn.classList.remove('selected'); 
+    timeArea.style.display='none'; pickupTime='';
+  } else { 
+    preBtn.classList.add('selected'); instantBtn.classList.remove('selected'); 
+    timeArea.style.display='block'; 
+  }
+  updateConfirmButton();
+}
+
+function updateConfirmButton(){
+  confirmBtn.disabled = (orderType==='') || (orderType==='preorder' && !pickupTime);
+}
+
+instantBtn.addEventListener('click', ()=>{ setOrderTypeUI('instant'); });
+preBtn.addEventListener('click', ()=>{ setOrderTypeUI('preorder'); });
+
+for(let h=1; h<=12; h++){ let o=document.createElement('option'); o.value=String(h); o.textContent=String(h); hourSelect.appendChild(o); }
+for(let m=0; m<60; m++){ let o=document.createElement('option'); o.value=String(m).padStart(2,'0'); o.textContent=String(m).padStart(2,'0'); minuteSelect.appendChild(o); }
+
+function updatePickupTimeFromSelects(){ 
+  const h=hourSelect.value, m=minuteSelect.value, ap=ampmSelect.value; 
+  if(h && m && ap){ pickupTime = `${Number(h)}:${m} ${ap}`; sampleTimeEl.textContent = pickupTime; } 
+  else { pickupTime=''; }
+  updateConfirmButton();
+}
+hourSelect.addEventListener('change', updatePickupTimeFromSelects);
+minuteSelect.addEventListener('change', updatePickupTimeFromSelects);
+ampmSelect.addEventListener('change', updatePickupTimeFromSelects);
+
+// --- Generate QR from backend ---
+async function fetchQRCode(){
+  try{
+    const cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+    if(cartItems.length===0){ alert('Cart is empty'); return; }
+
+    const res = await fetch('/order/initiate', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ email:userEmail, items:cartItems })
+    });
+    if(!res.ok) throw new Error('Failed to fetch QR');
+    const data = await res.json();
+    document.getElementById('qrCode').src = data.qrCode || '';
+    currentOrderId = data.orderId;
+  } catch(err){ console.error(err); alert('Failed to generate QR'); }
+}
+fetchQRCode();
+
+// --- Confirm Payment & Save Order to localStorage ---
+confirmBtn.addEventListener('click', ()=>{
+  if(!orderType){ alert('Select order type'); return;}
+  if(orderType==='preorder' && !pickupTime){ alert('Select pickup time'); return; }
+
+  const cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+  if(cartItems.length===0){ alert('Cart is empty'); return; }
+
+  currentOrderId = currentOrderId || Date.now();
+  const finalOrder = {
+    id: currentOrderId,
+    studentName,
+    email: userEmail,
+    status:'Pending',
+    paymentStatus:'Paid',
+    orderType,
+    pickupTime: orderType==='preorder'?pickupTime:'Instant',
+    items: cartItems,
+    totalAmount: cartItems.reduce((sum,i)=>sum+(i.price*i.qty),0),
+    createdAt: new Date().toISOString()
+  };
+  
+  // Save order to localStorage.orders
+  orders.push(finalOrder);
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  // Clear cart
+  localStorage.removeItem('cart');
+
+  // Show confirmation message instead of redirect
+  confirmationMsg.style.display = 'block';
+});
+
+// Restore previous selection if exists
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(orderType==='instant') setOrderTypeUI('instant');
+  if(orderType==='preorder') setOrderTypeUI('preorder');
+});
+</script>
+
+</body>
+</html>

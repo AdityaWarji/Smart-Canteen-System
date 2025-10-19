@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍔 Sales Analysis</title>
+<style>
+/* ----- BASE ----- */
+body {
+    font-family: 'Poppins', sans-serif;
+    margin:0;
+    background:#bbcdaf;
+}
+body::before {
+    content:"";
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(6px);
+    z-index:-1;
+}
+header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:15px 30px; background:#93b874; color:#fff;
+    box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    border-bottom-left-radius:12px;
+    border-bottom-right-radius:12px;
+}
+header h1 { font-size:1.7rem; font-weight:600; }
+header .header-buttons button {
+    background:#fff;color:#93b874;border:none;font-weight:600;
+    border-radius:8px;padding:8px 18px;margin-left:10px;cursor:pointer;
+    transition: all 0.3s ease;
+}
+header .header-buttons button:hover {
+    background:#7aa15b;color:#fff;transform:scale(1.05);
+}
+
+/* ----- DASHBOARD WRAPPER ----- */
+.dashboard{
+    max-width:1200px; margin:auto; padding:25px; 
+}
+
+/* ----- SECTION CARDS ----- */
+.section-card{
+    background:#fff;
+    border:2px solid #000;
+    border-radius:12px;
+    padding:20px;
+    margin-top:25px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* ----- SECTION HEADER ----- */
+.section-card h2{
+    color:#4a7c39;
+    font-weight:600;
+    font-size:1.4rem;
+    margin-bottom:20px;
+    text-align:left;
+    border-bottom:2px solid #cde3b3;
+    padding-bottom:5px;
+}
+
+/* ----- CARDS CONTAINER ----- */
+.cards-container {
+    display:flex; flex-wrap:nowrap; justify-content:space-between; gap:20px;
+}
+
+/* ----- ITEM CARD ----- */
+.item-card {
+    flex:1 1 0; max-width:180px; background:#fff; border-radius:15px; 
+    padding:20px; text-align:center; 
+    box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.item-card:hover { 
+    transform:translateY(-7px); 
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+.item-card img { max-width:80px; border-radius:8px; margin-bottom:10px; }
+.item-name { font-weight:600; margin-bottom:8px; font-size:1rem; color:#333; }
+.item-bar-container { background:#eee; height:12px; border-radius:6px; overflow:hidden; margin-bottom:5px; }
+.item-bar { height:100%; background:#93b874; transition: width 0.6s; }
+
+/* ----- BAR GRAPH ----- */
+.bar-graph { margin-top:20px; max-width:800px; margin-left:auto; margin-right:auto; }
+.bar-item { display:flex; align-items:center; gap:15px; margin-bottom:12px; }
+.bar-item img { width:45px; height:45px; border-radius:6px; }
+.bar { flex:1; background:#eee; height:22px; border-radius:12px; overflow:hidden; position:relative; }
+.bar-fill { background:#93b874; height:100%; text-align:right; padding-right:8px; color:#fff; font-size:0.85rem; line-height:22px;
+    border-radius:12px; transition: width 0.8s, background 0.3s; }
+.bar-fill:hover { background:#7aa15b; }
+
+/* ----- RESPONSIVE ----- */
+@media(max-width:768px){
+    .cards-container { flex-wrap:wrap; justify-content:center; }
+    .bar-item { flex-direction:column; align-items:flex-start; gap:5px; }
+    .bar { width:100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <img src="https://img.icons8.com/color/48/000000/admin-settings-male.png" alt="Admin Logo">
+        <h1>Sales Analysis</h1>
+    </div>
+    <div class="header-buttons">
+        <button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+    </div>
+</header>
+
+<section class="dashboard">
+    <div class="section-card">
+        <h2>🔥 Top 5 Items Today</h2>
+        <div class="cards-container" id="todayCards"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>🌅 Morning Top Items</h2>
+        <div class="cards-container" id="morningCards"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>☀️ Afternoon Top Items</h2>
+        <div class="cards-container" id="afternoonCards"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>🌙 Evening Top Items</h2>
+        <div class="cards-container" id="eveningCards"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>📊 Most Sold Items This Week</h2>
+        <div class="bar-graph" id="weeklyItemsGraph"></div>
+    </div>
+</section>
+
+<script>
+// --- Utilities ---
+function isToday(dateString){
+    const orderDate = new Date(dateString);
+    const now = new Date();
+    return orderDate.getFullYear()===now.getFullYear() &&
+           orderDate.getMonth()===now.getMonth() &&
+           orderDate.getDate()===now.getDate();
+}
+
+function isCurrentWeek(dateString){
+    const date=new Date(dateString);
+    const now=new Date();
+    const firstDay=new Date(now.setDate(now.getDate() - now.getDay() + 1)); 
+    firstDay.setHours(0,0,0,0);
+    const lastDay=new Date(firstDay); lastDay.setDate(firstDay.getDate()+6); lastDay.setHours(23,59,59,999);
+    return date>=firstDay && date<=lastDay;
+}
+
+// --- Load full menu to get images ---
+let fullMenu = [];
+async function loadFullMenu(){
+    try{
+        const res = await fetch("/menu");
+        fullMenu = await res.json();
+        renderAnalysis();
+    } catch(err){ console.error("Failed to load menu:", err);}
+}
+function getItemImage(name){
+    const item = fullMenu.find(i=>i.name===name);
+    return item ? item.image || "https://via.placeholder.com/40" : "https://via.placeholder.com/40";
+}
+
+// --- Render top cards ---
+function renderCards(containerId, orderList){
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    const countObj = {};
+    orderList.forEach(o=>{
+        o.items.forEach(i=>{
+            if(countObj[i.name]) countObj[i.name] += i.qty || 1;
+            else countObj[i.name] = i.qty || 1;
+        });
+    });
+    const topItems = Object.entries(countObj).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    topItems.forEach(([name, qty])=>{
+        const card = document.createElement("div");
+        card.className="item-card";
+        const img = getItemImage(name);
+        card.innerHTML=`
+            <img src="${img}" alt="${name}">
+            <div class="item-name">${name}</div>
+            <div class="item-bar-container">
+                <div class="item-bar" style="width:${Math.min(qty*15,150)}px;"></div>
+            </div>
+            <div style="margin-top:5px; font-size:0.85rem; color:#555;">${qty} sold</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// --- Render weekly items ---
+function renderWeeklyItems(){
+    const container = document.getElementById("weeklyItemsGraph");
+    container.innerHTML = "";
+    const orders = JSON.parse(localStorage.getItem("orders")||"[]")
+        .filter(o=>isCurrentWeek(o.createdAt));
+    const countObj = {};
+    orders.forEach(o=>{
+        o.items.forEach(i=>{
+            if(countObj[i.name]) countObj[i.name] += i.qty || 1;
+            else countObj[i.name] = i.qty || 1;
+        });
+    });
+    const maxQty = Math.max(...Object.values(countObj),1);
+    Object.entries(countObj).sort((a,b)=>b[1]-a[1]).forEach(([name, qty])=>{
+        const img = getItemImage(name);
+        const barItem = document.createElement("div");
+        barItem.className="bar-item";
+        barItem.innerHTML=`
+            <img src="${img}" alt="${name}">
+            <div class="bar-name">${name}</div>
+            <div class="bar">
+                <div class="bar-fill" style="width:${(qty/maxQty)*100}%">${qty}</div>
+            </div>
+        `;
+        container.appendChild(barItem);
+    });
+}
+
+// --- Render everything ---
+function renderAnalysis(){
+    const orders = JSON.parse(localStorage.getItem("orders")||"[]")
+        .filter(o=>isToday(o.createdAt));
+    renderCards('todayCards', orders);
+    renderCards('morningCards', orders.filter(o=>{const h=new Date(o.createdAt).getHours();return h>=6&&h<12;}));
+    renderCards('afternoonCards', orders.filter(o=>{const h=new Date(o.createdAt).getHours();return h>=12&&h<18;}));
+    renderCards('eveningCards', orders.filter(o=>{const h=new Date(o.createdAt).getHours();return h>=18&&h<24;}));
+    renderWeeklyItems();
+}
+
+// --- Initialize & auto-refresh every 2 seconds ---
+loadFullMenu();
+setInterval(loadFullMenu, 2000);
+
+// --- Optional: Weekly refresh on Sunday ---
+function weeklyRefresh(){
+    const today = new Date();
+    if(today.getDay()===0) renderWeeklyItems();
+}
+setInterval(weeklyRefresh, 3600*1000); // check every hour
+</script>
+
+</body>
+</html>

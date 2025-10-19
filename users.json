@@ -1,0 +1,19 @@
+[
+  {
+    "email": "00adarsh.kudachi00@gmail.com",
+    "password": "1234",
+    "role": "student"
+  },
+  {
+    "email": "adtyawarji@gmail.com",
+    "password": "aditya12",
+    "name": "Aditya Warji",
+    "role": "student"
+  },
+  {
+    "email": "sandeepbutte23@gmail.com",
+    "password": "123456",
+    "name": "sangeeta",
+    "role": "student"
+  }
+]

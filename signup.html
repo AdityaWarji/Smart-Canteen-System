@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up - CampusCanteen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ================== Body & Background ================== */
+body {
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: #101010;
+}
+body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: url('images/loginpage1.jpg') no-repeat center center fixed;
+    background-size: cover;
+    filter: brightness(0.5);
+    z-index: -1;
+}
+
+/* ================== Card Container ================== */
+.card {
+    display: flex;
+    width: 80%;
+    max-width: 900px;
+    height: 560px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* ================== Left Panel (Signup Form) ================== */
+.left-panel {
+    flex: 1;
+    padding: 50px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.left-panel h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 28px;
+    text-align: center;
+}
+
+/* Inputs */
+input[type="text"], 
+input[type="email"], 
+input[type="password"], 
+input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #fafafa;
+    color: #333;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+input:focus {
+    border: 1px solid #6a1b9a;
+    outline: none;
+    box-shadow: 0 0 6px rgba(106, 27, 154, 0.4);
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+#sendOtpBtn {
+    background: #8e24aa;
+}
+#sendOtpBtn:hover {
+    background: #7b1fa2;
+}
+button[type="submit"] {
+    background: #6a1b9a;
+}
+button[type="submit"]:hover {
+    background: #5a1384;
+    box-shadow: 0 0 10px rgba(106, 27, 154, 0.3);
+}
+
+/* Links */
+#loginLink {
+    text-align: center;
+    color: #555;
+    margin-top: 15px;
+    font-size: 14px;
+}
+#loginLink a {
+    color: #6a1b9a;
+    text-decoration: none;
+    font-weight: bold;
+}
+#loginLink a:hover { text-decoration: underline; }
+
+#errorMsg {
+    color: #d32f2f;
+    text-align: center;
+    margin-top: 12px;
+    font-weight: bold;
+    font-size: 14px;
+}
+#otpMsg {
+    color: #2e7d32;
+    text-align: center;
+    margin-top: 5px;
+    font-weight: bold;
+}
+#successMsg {
+    color: #2e7d32;
+    text-align: center;
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* ================== Right Panel (Logo + Slogan) ================== */
+.right-panel {
+    flex: 1;
+    background: linear-gradient(135deg, #6a1b9a, #9c27b0);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    animation: slideInRight 1.2s ease-out forwards;
+}
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.right-panel img {
+    width: 220px;
+    height: auto;
+    margin-bottom: 25px;
+    animation: fadeIn 1.5s ease-in-out forwards;
+}
+.right-panel h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+    opacity: 0;
+    animation: fadeIn 2s ease-in-out 0.3s forwards;
+}
+.right-panel p {
+    font-size: 16px;
+    max-width: 300px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeIn 2.5s ease-in-out 0.6s forwards;
+}
+
+/* Fade in animation for right panel content */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .card {
+        flex-direction: column;
+        height: auto;
+    }
+    .right-panel {
+        padding: 30px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <!-- Left side: Signup -->
+    <div class="left-panel">
+        <h2>Sign Up</h2>
+        <form id="signupForm">
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <button type="button" id="sendOtpBtn">Send OTP</button>
+            <div id="otpMsg"></div>
+            <input type="number" id="otpInput" placeholder="Enter OTP" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <div id="loginLink">
+            Already have an account? <a href="login.html">Login</a>
+        </div>
+
+        <div id="errorMsg"></div>
+        <div id="successMsg"></div>
+    </div>
+
+    <!-- Right side: Branding (animated) -->
+    <div class="right-panel">
+        <img src="images/logo1.png" alt="CampusCanteen Logo">
+        <h1>CampusCanteen</h1>
+        <p>Delicious meals, faster service, and a smarter way to eat on campus.</p>
+    </div>
+</div>
+
+<script>
+const signupForm = document.getElementById("signupForm");
+const errorMsg = document.getElementById("errorMsg");
+const otpMsg = document.getElementById("otpMsg");
+const successMsg = document.getElementById("successMsg");
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+
+let otpSent = false;
+
+// Send OTP with countdown
+sendOtpBtn.addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    if (!email) { errorMsg.textContent = "Enter email first"; return; }
+
+    try {
+        const res = await fetch("/send-otp", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if(res.ok){
+            otpMsg.textContent = "OTP sent ✅";
+            sendOtpBtn.disabled = true;
+            let countdown = 60;
+            const interval = setInterval(() => {
+                sendOtpBtn.textContent = `Resend OTP in ${countdown}s`;
+                countdown--;
+                if(countdown < 0){
+                    clearInterval(interval);
+                    sendOtpBtn.textContent = "Send OTP";
+                    sendOtpBtn.disabled = false;
+                }
+            }, 1000);
+            otpSent = true;
+        } else {
+            errorMsg.textContent = data.msg;
+        }
+    } catch {
+        errorMsg.textContent = "Server error. Try again later.";
+    }
+});
+
+// Signup form submission
+signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorMsg.textContent = "";
+    successMsg.textContent = "";
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const otp = document.getElementById("otpInput").value.trim();
+
+    if(!otpSent) { errorMsg.textContent = "Please send OTP first"; return; }
+
+    try {
+        const otpRes = await fetch("/verify-otp", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ email, otp })
+        });
+        const otpData = await otpRes.json();
+        if(!otpRes.ok){ errorMsg.textContent = otpData.msg; return; }
+
+        const res = await fetch("/signup", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if(res.ok){
+            localStorage.setItem("userEmail", email);
+            localStorage.setItem("userName", name);
+            successMsg.textContent = "✅ Signup successful! Redirecting...";
+            setTimeout(()=> window.location.href = "login.html", 2000);
+        } else {
+            errorMsg.textContent = data.msg;
+        }
+    } catch {
+        errorMsg.textContent = "Server error. Try again later.";
+    }
+});
+</script>
+
+</body>
+</html>

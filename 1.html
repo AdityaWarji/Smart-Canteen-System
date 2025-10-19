@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCanteen | Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; font-family: 'Poppins', sans-serif; display: flex; flex-direction: column; background: #f4f2fa; }
+  a { text-decoration: none; }
+
+  body { overflow-x: hidden; }
+
+  /* NAVBAR */
+  .navbar {
+    padding: 15px 50px;
+    background: #4b2b8c; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logo { font-size: 28px; font-weight: 700; color: #fff; }
+  .nav-links { display: flex; gap: 25px; }
+  .nav-links .nav-item { font-weight: 500; color: #e0d9f5; transition: color 0.3s; cursor: pointer; }
+  .nav-links .nav-item.home { color: #fff; font-weight: 700; }
+  .nav-links .nav-item:hover { color: #fff; }
+
+  /* HERO CAROUSEL */
+  .carousel-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(to right, rgba(75,43,140,0.65), rgba(75,43,140,0.25)),
+                url('images/college.jpg') center/cover no-repeat;
+    padding: 80px 0;
+  }
+  .carousel-card {
+    position: absolute;
+    width: 900px;
+    max-width: 90%;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 80px 60px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+    pointer-events: none;
+  }
+  .carousel-card.active { opacity: 1; pointer-events: auto; }
+  .carousel-card h2 { font-size: 48px; margin-bottom: 25px; }
+  .carousel-card p { font-size: 22px; margin-bottom: 40px; }
+
+  .btn {
+    padding: 15px 40px;
+    border-radius: 6px;
+    margin: 5px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .btn-primary { background: #6c5ce7; color: #fff; }
+  .btn-primary:hover { background: #5a4ccf; }
+  .btn-secondary { background: #fff; color: #6c5ce7; border: 2px solid #6c5ce7; }
+  .btn-secondary:hover { background: #6c5ce7; color: #fff; }
+
+  /* DOTS */
+  .carousel-dots { position: absolute; bottom: 25px; display: flex; gap: 15px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: background 0.3s; }
+  .dot.active { background: #fff; }
+
+  /* FOOTER */
+  footer {
+    background: #4b2b8c;
+    color: #ddd;
+    padding: 15px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .footer-left h3 { color: #fff; margin-bottom: 4px; font-weight: 600; font-size: 15px; }
+  .footer-left p { font-size: 12px; color: #ddd; }
+  .footer-center p { margin: 2px 0; font-size: 13px; }
+  .footer-center a { color: #ddd; transition: 0.3s; }
+  .footer-center a:hover { color: #fff; text-decoration: underline; }
+  .footer-socials a { margin-left: 15px; }
+  .footer-socials img { width: 20px; filter: brightness(0.8); transition: filter 0.3s; }
+  .footer-socials img:hover { filter: brightness(1) sepia(1) saturate(5) hue-rotate(-20deg); }
+
+  /* ABOUT US MODAL */
+  #aboutCard {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    z-index: 1000;
+  }
+  #aboutCard.active { opacity: 1; pointer-events: auto; }
+  #aboutContent {
+    background: #fff;
+    padding: 40px 30px;
+    border-radius: 20px;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  #aboutContent h2 { color: #6c5ce7; margin-bottom: 20px; }
+  #aboutContent p { font-size: 16px; color: #333; line-height: 1.6; }
+  #closeAbout { margin-top: 20px; padding: 10px 25px; border-radius: 8px; border: none; background: #6c5ce7; color: #fff; cursor: pointer; font-weight: 600; transition: 0.3s; }
+  #closeAbout:hover { background: #5a4ccf; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .carousel-card { width: 300px; padding: 25px 20px; }
+    .carousel-card h2 { font-size: 26px; }
+    .carousel-card p { font-size: 16px; }
+    .carousel-dots { bottom: 15px; }
+    footer { flex-direction: column; text-align: center; gap: 6px; }
+    .footer-left, .footer-center, .footer-right { text-align: center; margin-bottom: 5px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">SmartCanteen</div>
+    <div class="nav-links">
+      <a href="#" class="nav-item home">Home</a>
+      <div class="nav-item" id="aboutBtn">About Us</div>
+      <a href="login.html" class="nav-item">Login</a>
+    </div>
+  </nav>
+
+  <!-- CAROUSEL HERO -->
+  <div class="carousel-container">
+    <div class="carousel-card active">
+      <h2>Smart. Fast. Delicious.</h2>
+      <p>Experience the future of campus dining — order your favorite meals with just a few clicks and enjoy fresh, hot food delivered quickly to you.</p>
+      <a href="login.html" class="btn btn-primary">Login</a>
+      <a href="signup.html" class="btn btn-secondary">Sign Up</a>
+    </div>
+    <div class="carousel-card">
+      <h2>Fresh & Healthy</h2>
+      <p>Every meal is crafted with high-quality ingredients, cooked fresh daily to fuel your campus life. Nutritious, wholesome, and absolutely delicious.</p>
+    </div>
+    <div class="carousel-card">
+      <h2>Fast Delivery</h2>
+      <p>Say goodbye to long queues! Your food is prepared and delivered promptly to your classroom, hostel, or common area — saving you time for what matters.</p>
+    </div>
+    <div class="carousel-card">
+      <h2>Designed for Students</h2>
+      <p>A canteen system built for campus life — track your orders, pay online, and never wait in line again. SmartCanteen is designed with student convenience in mind.</p>
+    </div>
+    <div class="carousel-card">
+      <h2>Safe & Secure</h2>
+      <p>Online payments and offline ordering options ensure a seamless, secure, and reliable experience every time. Enjoy worry-free ordering and hassle-free transactions.</p>
+    </div>
+
+    <!-- DOTS -->
+    <div class="carousel-dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT US MODAL -->
+  <div id="aboutCard">
+    <div id="aboutContent">
+      <h2>About SmartCanteen</h2>
+      <p>Welcome to SmartCanteen! We’re here to make your campus life easier and tastier. With a few clicks, you can browse our menu, place your order, and get delicious meals delivered right to you. Fresh ingredients, fast service, and seamless technology – that’s our promise to every student.</p>
+      <button id="closeAbout">Close</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      <h3>SmartCanteen</h3>
+      <p>Fast, fresh, and professional campus meals.</p>
+    </div>
+    <div class="footer-center">
+      <p>Email: <a href="https://mail.google.com/mail/?view=cm&to=campuscanteen1@gmail.com" target="_blank">campuscanteen1@gmail.com</a></p>
+      <p>Phone: <a href="tel:+917829606988">+91 7829606988</a></p>
+    </div>
+    <div class="footer-right footer-socials">
+      <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg" alt="Facebook"></a>
+      <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Logo_of_Twitter.svg" alt="Twitter"></a>
+      <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Instagram_logo_2022.svg" alt="Instagram"></a>
+    </div>
+  </footer>
+
+<script>
+  // Carousel
+  const slides = document.querySelectorAll('.carousel-card');
+  const dots = document.querySelectorAll('.dot');
+  let currentIndex = 0;
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === index);
+      dots[i].classList.toggle('active', i === index);
+    });
+  }
+
+  setInterval(() => {
+    currentIndex = (currentIndex + 1) % slides.length;
+    showSlide(currentIndex);
+  }, 5000);
+
+  dots.forEach((dot, index) => { 
+    dot.addEventListener('click', () => { 
+      currentIndex = index; 
+      showSlide(currentIndex); 
+    }); 
+  });
+
+  // About Us Modal
+  const aboutBtn = document.getElementById('aboutBtn');
+  const aboutCard = document.getElementById('aboutCard');
+  const closeAbout = document.getElementById('closeAbout');
+  aboutBtn.addEventListener('click', () => aboutCard.classList.add('active'));
+  closeAbout.addEventListener('click', () => aboutCard.classList.remove('active'));
+  aboutCard.addEventListener('click', (e) => { if(e.target === aboutCard) aboutCard.classList.remove('active'); });
+</script>
+
+</body>
+</html>
